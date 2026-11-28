@@ -1,0 +1,39 @@
+# Static routing; service addresses come from environment variables (no service discovery yet).
+server:
+  port: ${SERVER_PORT:8080}
+  shutdown: graceful
+
+spring:
+  application:
+    name: dukkaebi-gateway
+  profiles:
+    default: local
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: user-service
+              uri: ${USER_SERVICE_URL:http://localhost:8081}
+              predicates:
+                - Path=/api/v1/users/**
+            - id: problem-service
+              uri: ${PROBLEM_SERVICE_URL:http://localhost:8083}
+              predicates:
+                - Path=/api/v1/problems/**
+            - id: submission-service
+              uri: ${SUBMISSION_SERVICE_URL:http://localhost:8082}
+              predicates:
+                - Path=/api/v1/submissions/**
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true

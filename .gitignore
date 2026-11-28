@@ -1,0 +1,14 @@
+.gradle/
+build/
+/out/
+/bin/
+.idea/
+*.iml
+.vscode/
+.DS_Store
+# secrets: never commit real env files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
