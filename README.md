@@ -8,6 +8,8 @@ Port `8080` · package `com.ducami.gateway` · Spring Cloud Gateway (WebFlux), s
 | `/api/v1/submissions/**` | submission-service | `SUBMISSION_SERVICE_URL` (`http://localhost:8082`) |
 | `/api/v1/problems/**` | problem-service | `PROBLEM_SERVICE_URL` (`http://localhost:8083`) |
 
+The gateway waits up to 30 seconds for downstream response headers. To change this limit for all three routes, set `SPRING_CLOUD_GATEWAY_SERVER_WEBFLUX_HTTPCLIENT_RESPONSETIMEOUT` to a duration such as `10s`.
+
 ```bash
 cp .env.example .env
 ./gradlew build

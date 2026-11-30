@@ -46,9 +46,21 @@ com.ducami.<service>
 계층마다 별도 모델을 쓴다: web Request DTO → Command → Domain → JpaEntity. 변환은 각 어댑터의 mapper가 맡는다 (도메인이 JPA 어노테이션을 갖지 않는다).
 
 ## 5. 예외 / 에러 응답
-- 도메인에서 `DomainException`(`NotFoundException`→404, `InvalidInputException`→400 등)을 던진다.
-- `adapter.in.web.GlobalExceptionHandler`가 공통 응답으로 변환: `{"code": "...", "message": "..."}`.
-- 에러 코드는 서비스별로 관리 (`USER_NOT_FOUND`, `INVALID_INPUT` …), 형식만 통일. 검증 실패 = `INVALID_INPUT`.
+
+게이트웨이가 대상 서비스의 호스트 이름을 확인할 수 없거나 연결이 거부되면 HTTP 503과 아래 본문을 반환한다. 대상 서비스의 응답 헤더를 제한 시간(기본 30초) 안에 받지 못하면 HTTP 504와 오류 코드 `GATEWAY_TIMEOUT`을 반환한다. 두 경우 모두 `error.timestamp`는 UTC 시각이며, 값이 없는 `data`와 `detail`은 생략한다.
+
+```json
+{
+  "success": false,
+  "error": {
+    "code": "SERVICE_UNAVAILABLE",
+    "message": "요청한 서비스에 연결할 수 없습니다.",
+    "timestamp": "2026-11-30T00:00:00Z"
+  }
+}
+```
+
+대상 서비스가 직접 보낸 성공·오류 응답은 해당 HTTP 상태와 본문을 그대로 전달한다.
 
 ## 6. API
 - 경로 `/api/v1/<resources>` (복수형, kebab-case). 생성 201, 조회 200, 없음 404, 검증 실패 400.
