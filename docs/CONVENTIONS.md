@@ -64,7 +64,7 @@ com.ducami.<service>
 
 ## 6. API
 - 경로 `/api/v1/<resources>` (복수형, kebab-case). 생성 201, 조회 200, 없음 404, 검증 실패 400.
-- 게이트웨이 라우팅: `/api/v1/users/**`→user(8081), `/api/v1/submissions/**`→submission(8082), `/api/v1/problems/**`→problem(8083).
+- 게이트웨이 라우팅: `/api/v1/auth/**`, `/api/v1/users/**`→auth(8088), `/api/v1/submissions/**`→submission(8082), `/api/v1/problems/**`→problem(8083).
 
 ## 7. 서비스 간 통신
 - 동기: `RestClient` 사용, 호출은 반드시 `out/client` 어댑터(= `Load*Port` 구현) 안에서만. 타 서비스 DB 직접 접근 금지, 타 서비스 엔티티는 `userId` 같은 ID로만 참조.
@@ -78,7 +78,7 @@ com.ducami.<service>
 - DB: 서비스당 database+계정 1개 (`user_db/user_svc`, `problem_db/problem_svc`, `submission_db/submission_svc`). 스키마 변경은 Flyway(`db/migration/V<n>__<desc>.sql`)만, `ddl-auto: validate`.
 
 ## 9. 코드 스타일 / Git
-- Google Java Format (Spotless): `./gradlew spotlessApply`, CI는 `spotlessCheck`. `.editorconfig` 참고.
+- Java는 공백 4칸으로 들여쓰고 이어지는 줄은 8칸을 사용한다. IDE는 `.editorconfig`, Spotless는 Google Java Format의 AOSP 스타일을 적용한다. `./gradlew spotlessApply`로 정렬하고 CI는 `spotlessCheck`로 검사한다.
 - 브랜치: `main`, `develop`, `feat/{issue}-{desc}`, `fix/{issue}-{desc}`, `chore/{desc}`. 커밋: Conventional Commits. PR은 최소 1명 리뷰, Squash merge.
 - 테스트: domain=순수 단위 테스트, application=포트 mock, adapter=slice/통합(Testcontainers 도입 예정), 구조=ArchUnit.
 - 테스트 클래스 `*Test`, 메서드는 동작을 설명하는 이름.
