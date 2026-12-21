@@ -11,16 +11,19 @@ import org.springframework.cloud.gateway.route.RouteLocator;
 @SpringBootTest
 class RoutesTest {
 
-  @Autowired RouteLocator routeLocator;
+    @Autowired RouteLocator routeLocator;
 
-  @Test
-  void three_static_routes_point_to_expected_ports() {
-    Map<String, String> uris =
-        routeLocator.getRoutes().collectMap(r -> r.getId(), r -> r.getUri().toString()).block();
+    @Test
+    void three_static_routes_point_to_expected_ports() {
+        Map<String, String> uris =
+                routeLocator
+                        .getRoutes()
+                        .collectMap(r -> r.getId(), r -> r.getUri().toString())
+                        .block();
 
-    assertThat(uris)
-        .containsEntry("user-service", "http://localhost:8081")
-        .containsEntry("submission-service", "http://localhost:8082")
-        .containsEntry("problem-service", "http://localhost:8083");
-  }
+        assertThat(uris)
+                .containsEntry("auth-service", "http://localhost:8088")
+                .containsEntry("submission-service", "http://localhost:8082")
+                .containsEntry("problem-service", "http://localhost:8083");
+    }
 }

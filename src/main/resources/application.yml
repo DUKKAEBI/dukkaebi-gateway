@@ -8,6 +8,22 @@ spring:
     name: dukkaebi-gateway
   profiles:
     default: local
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${JWT_ISSUER:http://localhost:8088}
+          jwk-set-uri: ${JWT_JWK_SET_URI:${AUTH_SERVICE_URL:http://localhost:8088}/.well-known/jwks.json}
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:16379}
+      username: ${REDIS_USERNAME:reader}
+      password: ${REDIS_PASSWORD:}
+      connect-timeout: 2s
+      timeout: 2s
+      repositories:
+        enabled: false
   lifecycle:
     timeout-per-shutdown-phase: 20s
   cloud:
@@ -16,11 +32,15 @@ spring:
         webflux:
           httpclient:
             response-timeout: 30s
+          default-filters:
+            - RemoveRequestHeader=X-User-Id
+            - RemoveRequestHeader=X-User-Role
+            - RemoveRequestHeader=X-User-Roles
           routes:
-            - id: user-service
-              uri: ${USER_SERVICE_URL:http://localhost:8081}
+            - id: auth-service
+              uri: ${AUTH_SERVICE_URL:http://localhost:8088}
               predicates:
-                - Path=/api/v1/users/**
+                - Path=/api/v1/auth/**,/api/v1/users/**
             - id: problem-service
               uri: ${PROBLEM_SERVICE_URL:http://localhost:8083}
               predicates:
@@ -39,3 +59,6 @@ management:
     health:
       probes:
         enabled: true
+
+gateway:
+  cors-origins: ${GATEWAY_CORS_ORIGINS:}

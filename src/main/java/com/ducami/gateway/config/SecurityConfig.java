@@ -1,29 +1,46 @@
 package com.ducami.gateway.config;
 
+import com.ducami.common.security.reactive.ReactiveJwtExtractor;
+import com.ducami.common.security.reactive.ReactiveSecurityExceptionHandler;
+import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.reactive.EnableWebFluxSecurity;
 import org.springframework.security.config.web.server.ServerHttpSecurity;
 import org.springframework.security.web.server.SecurityWebFilterChain;
+import org.springframework.security.web.server.context.NoOpServerSecurityContextRepository;
 
-/**
- * Baseline policy. JWT validation at the edge is NOT decided yet, so everything is permitted. When
- * decided: {@code authenticated()} for non-public paths and {@code oauth2ResourceServer(o ->
- * o.jwt(Customizer.withDefaults()))} (starter already on the classpath; configure the issuer/JWK
- * URI via environment variables).
- */
 @Configuration
 @EnableWebFluxSecurity
-class SecurityConfig {
+@RequiredArgsConstructor
+public class SecurityConfig {
 
-  @Bean
-  SecurityWebFilterChain securityWebFilterChain(ServerHttpSecurity http) {
-    return http.csrf(ServerHttpSecurity.CsrfSpec::disable)
-        .authorizeExchange(ex ->
-            ex.pathMatchers("/actuator/health/**", "/actuator/info")
-                .permitAll()
-                .anyExchange()
-                .permitAll()) // TODO(auth): authenticated() once JWT policy is decided
-        .build();
-  }
+    private final PathConfig pathConfig;
+    private final ReactiveJwtExtractor jwtExtractor;
+    private final RedisJwtAuthenticationConverter jwtAuthenticationConverter;
+    private final ReactiveSecurityExceptionHandler securityExceptionHandler;
+
+    @Bean
+    public SecurityWebFilterChain securityWebFilterChain(ServerHttpSecurity http) {
+        return http.cors(Customizer.withDefaults())
+                .csrf(ServerHttpSecurity.CsrfSpec::disable)
+                .formLogin(ServerHttpSecurity.FormLoginSpec::disable)
+                .httpBasic(ServerHttpSecurity.HttpBasicSpec::disable)
+                .logout(ServerHttpSecurity.LogoutSpec::disable)
+                .requestCache(ServerHttpSecurity.RequestCacheSpec::disable)
+                .securityContextRepository(NoOpServerSecurityContextRepository.getInstance())
+                .authorizeExchange(pathConfig::configure)
+                .oauth2ResourceServer(oauth2 ->
+                        oauth2.bearerTokenConverter(jwtExtractor)
+                                .jwt(jwt ->
+                                        jwt.jwtAuthenticationConverter(jwtAuthenticationConverter))
+                                .authenticationEntryPoint(securityExceptionHandler)
+                                .accessDeniedHandler(securityExceptionHandler))
+                .exceptionHandling(exception ->
+                        exception
+                                .authenticationEntryPoint(securityExceptionHandler)
+                                .accessDeniedHandler(securityExceptionHandler))
+                .build();
+    }
 }
