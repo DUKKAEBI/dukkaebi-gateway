@@ -16,8 +16,25 @@ java {
 
 repositories {
     mavenCentral()
+    val githubActor = providers.environmentVariable("GITHUB_ACTOR")
+    val githubToken = providers.environmentVariable("GITHUB_TOKEN")
+    if (githubActor.isPresent && githubToken.isPresent) {
+        maven {
+            url = uri("https://maven.pkg.github.com/dukkaebi/dukkaebi-common")
+            credentials {
+                username = githubActor.get()
+                password = githubToken.get()
+            }
+            content {
+                includeModule("com.ducami", "common-core")
+                includeModule("com.ducami", "common-web")
+                includeModule("com.ducami", "common-security")
+            }
+        }
+    }
 }
 
+val commonVersion: String by project
 val springCloudVersion: String by project
 val archunitVersion: String by project
 
@@ -28,6 +45,8 @@ dependencyManagement {
 }
 
 dependencies {
+    implementation("com.ducami:common-core:$commonVersion")
+
     // --- gateway: Spring Cloud Gateway (WebFlux) + security + actuator ---
     implementation("org.springframework.cloud:spring-cloud-starter-gateway-server-webflux")
     implementation("org.springframework.boot:spring-boot-starter-security")

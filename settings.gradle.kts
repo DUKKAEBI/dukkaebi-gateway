@@ -10,3 +10,11 @@ pluginManagement {
 }
 
 rootProject.name = "dukkaebi-gateway"
+
+val commonBuild = providers.environmentVariable("DUKKAEBI_COMMON_DIR")
+    .map { file(it) }
+    .getOrElse(file("../dukkaebi-common"))
+
+if (commonBuild.resolve("settings.gradle.kts").isFile) {
+    includeBuild(commonBuild)
+}
