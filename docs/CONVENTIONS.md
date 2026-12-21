@@ -8,7 +8,7 @@
 ## 1. 저장소 / 버전
 - 폴리레포: 서비스 1개 = 저장소 1개. 공통 *비즈니스* 코드는 공유하지 않는다 (공통 스타터는 중복이 확인된 뒤 분리).
 - 버전은 `gradle.properties`에서만 관리: Java 21 (Temurin), Spring Boot 4.0.10, Spring Cloud 2025.1.5, Gradle 9.x(wrapper), Kotlin DSL, Jar.
-- 패키지: `com.ducami.<service>` (service = `user`, `problem`, `submission`, `gateway` …).
+- 패키지: `com.ducami.<service>` (service = `auth`, `problem`, `submission`, `gateway` …).
 - 문자셋 UTF-8, 시간은 UTC로 저장.
 
 ## 2. 패키지 구조
@@ -75,7 +75,7 @@ com.ducami.<service>
 - 비밀값(DB 비밀번호, RabbitMQ 계정, JWT 키)은 **환경변수만**, 기본값 없음. 저장소에는 `.env.example`만 커밋, `.env`는 git 제외.
 - Spring은 `.env`를 자동으로 읽지 않는다 → `scripts/run-local.sh`(export 후 bootRun) 또는 IDE/Compose로 주입.
 - 환경변수: `SERVER_PORT, DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASSWORD, RABBITMQ_HOST, RABBITMQ_PORT, RABBITMQ_USER, RABBITMQ_PASSWORD`.
-- DB: 서비스당 database+계정 1개 (`user_db/user_svc`, `problem_db/problem_svc`, `submission_db/submission_svc`). 스키마 변경은 Flyway(`db/migration/V<n>__<desc>.sql`)만, `ddl-auto: validate`.
+- DB: 서비스당 database+계정 1개 (`auth_db/auth_svc`, `problem_db/problem_svc`, `submission_db/submission_svc`). 스키마 변경은 Flyway(`db/migration/V<n>__<desc>.sql`)만, `ddl-auto: validate`.
 
 ## 9. 코드 스타일 / Git
 - Java는 공백 4칸으로 들여쓰고 이어지는 줄은 8칸을 사용한다. IDE는 `.editorconfig`, Spotless는 Google Java Format의 AOSP 스타일을 적용한다. `./gradlew spotlessApply`로 정렬하고 CI는 `spotlessCheck`로 검사한다.
